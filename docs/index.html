@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>悟空悟道 · 反常信号设计展示化身</title>
+<meta name="description" content="把《西游记》菩提敲三下的悟道逻辑，转成一套可交互、可切换主题的反常信号设计展示站点。">
+<style>
+/* ============ 主题变量 ============ */
+:root{
+  --paper:#f7f2e8; --paper-rgb:247,242,232; --paper-2:#efe7d6;
+  --card:#fffdf7; --card-rgb:255,253,247;
+  --ink:#28251f; --ink-rgb:40,37,31; --ink-2:#605b50; --ink-3:#8a8375;
+  --line:rgba(40,37,31,.14); --line-2:rgba(40,37,31,.08);
+  --cinnabar:#b93c32; --cinnabar-rgb:185,60,50; --cinnabar-soft:rgba(185,60,50,.10);
+  --gold:#a47d2c; --gold-rgb:164,125,44; --jade:#3f6b60; --jade-rgb:63,107,96;
+  --btn-text:#fdf8ec; --grain:rgba(90,70,40,.055);
+  --monkey:#2d2a24; --monkey-face:#e8d9b8;
+  --wash-0:#33302a; --wash-1:#514b40; --wash-2:#7a7060; --ring:#d9c9a6;
+  --ruler-1:#9b6a40; --ruler-2:#5c3a22; --ruler-line:#d6b98a;
+  --door-2:#efe4cc; --door:#e4d5b6;
+  --shadow:0 20px 60px rgba(74,58,32,.10); --shadow-sm:0 8px 24px rgba(74,58,32,.08);
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+[data-theme="night"]{
+  --paper:#191b1e; --paper-rgb:25,27,30; --paper-2:#22252a;
+  --card:#262a30; --card-rgb:38,42,48;
+  --ink:#eee6d6; --ink-rgb:238,230,214; --ink-2:#bdb5a6; --ink-3:#8d8579;
+  --line:rgba(238,230,214,.16); --line-2:rgba(238,230,214,.09);
+  --cinnabar:#e36a5e; --cinnabar-rgb:227,106,94; --cinnabar-soft:rgba(227,106,94,.14);
+  --gold:#d8ae5d; --gold-rgb:216,174,93; --jade:#74b9a4; --jade-rgb:116,185,164;
+  --btn-text:#1b1d20; --grain:rgba(255,255,255,.045);
+  --monkey:#0d0f11; --monkey-face:#e8d9b8;
+  --wash-0:#3a3b3d; --wash-1:#2e3033; --wash-2:#24262a; --ring:#8e846e;
+  --ruler-1:#b98a58; --ruler-2:#7a5233; --ruler-line:#e4c99b;
+  --door-2:#3a352c; --door:#2e2a23;
+  --shadow:0 20px 60px rgba(0,0,0,.38); --shadow-sm:0 8px 24px rgba(0,0,0,.30);
+}
+[data-theme="cinnabar"]{
+  --paper:#f9eae4; --paper-rgb:249,234,228; --paper-2:#f1ded5;
+  --card:#fff9f5; --card-rgb:255,249,245;
+  --ink:#3d211e; --ink-rgb:61,33,30; --ink-2:#75514b; --ink-3:#9e7770;
+  --line:rgba(61,33,30,.14); --line-2:rgba(61,33,30,.08);
+  --cinnabar:#ab2f24; --cinnabar-rgb:171,47,36; --cinnabar-soft:rgba(171,47,36,.10);
+  --gold:#b07a3c; --gold-rgb:176,122,60; --jade:#6f7250; --jade-rgb:111,114,80;
+  --btn-text:#fff7f0; --grain:rgba(120,50,35,.06);
+  --monkey:#3a2420; --monkey-face:#f3dcc4;
+  --wash-0:#7b4a3e; --wash-1:#965e4e; --wash-2:#b98372; --ring:#e8c6a8;
+  --ruler-1:#b57b4a; --ruler-2:#74432a; --ruler-line:#f0d4ac;
+  --door-2:#f4dfc8; --door:#e8cfb2;
+  --shadow:0 20px 60px rgba(120,50,35,.14); --shadow-sm:0 8px 24px rgba(120,50,35,.09);
+}
+[data-theme="jade"]{
+  --paper:#eaf1ec; --paper-rgb:234,241,236; --paper-2:#dfeae3;
+  --card:#f8fbf8; --card-rgb:248,251,248;
+  --ink:#1d312b; --ink-rgb:29,49,43; --ink-2:#49635a; --ink-3:#779087;
+  --line:rgba(29,49,43,.14); --line-2:rgba(29,49,43,.08);
+  --cinnabar:#bf5542; --cinnabar-rgb:191,85,66; --cinnabar-soft:rgba(191,85,66,.10);
+  --gold:#9a8434; --gold-rgb:154,132,52; --jade:#287a63; --jade-rgb:40,122,99;
+  --btn-text:#f4faf5; --grain:rgba(30,80,60,.05);
+  --monkey:#1b2a26; --monkey-face:#e6ddbd;
+  --wash-0:#27483e; --wash-1:#3a6557; --wash-2:#658d7d; --ring:#bfd2bd;
+  --ruler-1:#8a744a; --ruler-2:#5a4b2f; --ruler-line:#d9cca4;
+  --door-2:#e7efdf; --door:#dae7d6;
+  --shadow:0 20px 60px rgba(30,80,60,.14); --shadow-sm:0 8px 24px rgba(30,80,60,.09);
+}
+
+/* ============ 基础 ============ */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;
+  transition:background .35s,color .35s;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background-image:radial-gradient(var(--grain) .6px,transparent .6px);background-size:5px 5px;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::selection{background:rgba(var(--cinnabar-rgb),.18)}
+
+/* ============ 顶栏 & 主题切换 ============ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 clamp(16px,4vw,60px);background:rgba(var(--paper-rgb),.88);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2);transition:background .35s;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.brand .stamp{
+  width:32px;height:32px;border:2px solid var(--cinnabar);color:var(--cinnabar);
+  display:grid;place-items:center;border-radius:3px;font-size:18px;line-height:1;transform:rotate(-5deg);
+}
+.navlinks{display:flex;gap:22px;font-size:13px;color:var(--ink-2);letter-spacing:.06em}
+.navlinks a{position:relative;padding:6px 0;transition:color .25s}
+.navlinks a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--cinnabar);transition:right .3s}
+.navlinks a:hover{color:var(--cinnabar)}
+.navlinks a:hover::after{right:0}
+.theme-switch{display:flex;gap:3px;background:rgba(var(--ink-rgb),.05);padding:4px;border-radius:100px;border:1px solid var(--line-2)}
+.theme-dot{
+  border:none;background:transparent;border-radius:100px;padding:5px 10px;font-size:11.5px;
+  color:var(--ink-2);letter-spacing:.06em;transition:.22s;white-space:nowrap;
+}
+.theme-dot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sw);border:1px solid var(--line);margin-right:6px;vertical-align:middle}
+.theme-dot:hover{color:var(--ink)}
+.theme-dot.active{background:var(--card);color:var(--cinnabar);box-shadow:var(--shadow-sm);font-weight:700}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--cinnabar);z-index:101;width:0;transition:width .1s linear}
+
+/* ============ Hero ============ */
+.hero{
+  min-height:100vh;padding:110px clamp(20px,5vw,72px) 70px;display:grid;
+  grid-template-columns:1.02fr .98fr;align-items:center;gap:40px;max-width:1440px;margin:0 auto;
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"悟";position:absolute;right:-30px;bottom:-120px;font-family:var(--serif);
+  font-size:min(34vw,420px);color:rgba(var(--ink-rgb),.035);line-height:1;pointer-events:none;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.3em;color:var(--cinnabar);
+  font-weight:700;border:1px solid rgba(var(--cinnabar-rgb),.32);border-radius:100px;
+  padding:7px 16px;background:var(--cinnabar-soft);
+}
+.eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cinnabar);animation:blink 2.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-family:var(--serif);font-size:clamp(46px,5.6vw,84px);line-height:1.18;margin:26px 0 18px;font-weight:700;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--cinnabar);position:relative;display:inline-block;isolation:isolate}
+.hero h1 em::after{
+  content:"";position:absolute;left:-4%;right:-4%;bottom:2px;height:12px;
+  background:rgba(var(--cinnabar-rgb),.14);border-radius:50%;z-index:-1;transform:rotate(-2deg);
+}
+.hero-lead{font-family:var(--serif);font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);max-width:520px;margin:0 0 14px}
+.hero-code{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
+.hero-code span{font-family:var(--serif);font-size:13px;background:var(--card);border:1px solid var(--line);padding:7px 13px;border-radius:4px;color:var(--ink-2);box-shadow:var(--shadow-sm)}
+.hero-code b{color:var(--cinnabar);font-weight:700}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:4px;font-size:14px;font-weight:600;transition:.25s;border:1px solid transparent}
+.btn-primary{background:var(--ink);color:var(--btn-text)}
+.btn-primary:hover{background:var(--cinnabar);color:var(--btn-text);transform:translateY(-2px)}
+.btn-ghost{border-color:var(--line);color:var(--ink-2);background:rgba(var(--card-rgb),.4)}
+.btn-ghost:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:480px}
+.hero-art svg{width:min(100%,540px);height:auto;overflow:visible;filter:drop-shadow(0 24px 40px rgba(60,45,25,.12))}
+.ruler{transform-origin:405px 66px;animation:tap 2.4s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes tap{
+  0%,100%{transform:rotate(-24deg) translateY(0)}
+  8%{transform:rotate(-12deg) translateY(16px)} 14%{transform:rotate(-20deg) translateY(0)}
+  22%{transform:rotate(-12deg) translateY(16px)} 28%{transform:rotate(-20deg) translateY(0)}
+  36%{transform:rotate(-12deg) translateY(16px)} 44%{transform:rotate(-24deg) translateY(0)}
+}
+.ripple-1,.ripple-2,.ripple-3{transform-origin:260px 222px;animation:heroRipple 2.4s ease-out infinite;opacity:0}
+.ripple-2{animation-delay:.16s}.ripple-3{animation-delay:.32s}
+@keyframes heroRipple{0%,4%{transform:scale(.25);opacity:0}9%{opacity:.95}26%{transform:scale(2.1);opacity:0}100%{transform:scale(2.1);opacity:0}}
+.monkey{animation:breathe 4s ease-in-out infinite;transform-origin:260px 320px}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
+.art-label{
+  position:absolute;font-family:var(--serif);font-size:13px;color:var(--ink-2);
+  background:rgba(var(--card-rgb),.92);border:1px solid var(--line);border-radius:4px;
+  padding:6px 12px;box-shadow:var(--shadow-sm);animation:floaty 5s ease-in-out infinite;
+}
+.art-label.a{right:2%;top:16%}
+.art-label.b{left:0;bottom:14%;animation-delay:1.2s;border-color:rgba(var(--cinnabar-rgb),.35);color:var(--cinnabar)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.scroll-hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.25em;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-hint i{display:block;width:1px;height:36px;background:linear-gradient(var(--ink-3),transparent);animation:drop 1.8s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(.3);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.3);transform-origin:bottom}}
+
+/* ============ 信号体验台 ============ */
+.signal-console{max-width:1120px;margin:0 auto;padding:72px clamp(20px,5vw,40px) 6px}
+.console-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:background .35s}
+.console-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--gold),var(--cinnabar))}
+.sec-num{font-family:var(--serif);font-size:12px;letter-spacing:.26em;color:var(--cinnabar);display:block;margin-bottom:10px}
+.console-box h2{font-family:var(--serif);font-size:clamp(23px,2.5vw,30px);margin:0 0 6px;line-height:1.4}
+.console-box > p{margin:0 0 24px;color:var(--ink-2);font-size:13.5px}
+.console-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.signal-btn{
+  position:relative;text-align:left;border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);padding:20px 22px;transition:.28s;overflow:hidden;
+}
+.signal-btn::after{content:"";position:absolute;right:-26px;top:-26px;width:80px;height:80px;border-radius:50%;background:var(--cinnabar-soft)}
+.signal-btn:hover,.signal-btn.active{transform:translateY(-5px);border-color:var(--cinnabar);box-shadow:var(--shadow)}
+.s-ico{display:block;font-family:var(--serif);font-size:27px;color:var(--cinnabar);line-height:1;margin-bottom:10px;position:relative;z-index:1}
+.s-name{display:block;font-family:var(--serif);font-size:19px;font-weight:700;position:relative;z-index:1}
+.s-desc{display:block;font-size:12px;color:var(--ink-2);margin-top:3px;position:relative;z-index:1}
+.s-play{display:inline-block;margin-top:14px;font-size:12px;border:1px solid var(--line);border-radius:100px;padding:5px 12px;color:var(--ink-2);position:relative;z-index:1;transition:.22s}
+.signal-btn:hover .s-play,.signal-btn.active .s-play{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--btn-text)}
+
+/* ============ 通用区块 ============ */
+.section{max-width:1120px;margin:0 auto;padding:100px clamp(20px,5vw,40px)}
+.section + .section{border-top:1px solid var(--line-2)}
+.sec-head{margin-bottom:48px;position:relative}
+.sec-head h2{font-family:var(--serif);font-size:clamp(30px,3.4vw,46px);margin:0 0 12px;line-height:1.3;font-weight:700}
+.sec-head p{margin:0;color:var(--ink-2);max-width:720px;font-size:15px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ 场景还原 ============ */
+.scene-track{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:44px}
+.scene-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 16px 18px;position:relative;box-shadow:var(--shadow-sm);transition:.3s;min-height:172px}
+.scene-card:hover{transform:translateY(-6px);border-color:rgba(var(--cinnabar-rgb),.35);box-shadow:var(--shadow)}
+.scene-card .idx{font-family:var(--serif);font-size:12px;color:var(--gold);letter-spacing:.1em}
+.scene-card svg{width:34px;height:34px;margin:10px 0 12px;display:block}
+.scene-card h4{font-family:var(--serif);font-size:17px;margin:0 0 6px}
+.scene-card p{font-size:12.5px;color:var(--ink-2);line-height:1.7;margin:0}
+.scene-card.hot{border-color:rgba(var(--cinnabar-rgb),.4);background:linear-gradient(160deg,var(--card),var(--paper-2))}
+.scene-card.hot h4{color:var(--cinnabar)}
+.decode-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.decode-table th,.decode-table td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line-2);font-size:14px}
+.decode-table th{background:rgba(var(--ink-rgb),.045);font-family:var(--serif);font-size:13px;letter-spacing:.08em;color:var(--ink-2)}
+.decode-table tr:last-child td{border-bottom:none}
+.decode-table td:nth-child(3){font-family:var(--serif);font-weight:700;color:var(--cinnabar);font-size:15px}
+.decode-table td:first-child{font-family:var(--serif);font-weight:700}
+
+/* ============ 六步链路 ============ */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative;margin-bottom:26px}
+.flow::before{content:"";position:absolute;left:6%;right:6%;top:29px;height:1px;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 12px);opacity:.5}
+.step{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0 0 18px;text-align:center;transition:.28s}
+.step:hover{transform:translateY(-4px)}
+.step.active{border-color:var(--cinnabar);background:var(--card);box-shadow:var(--shadow-sm)}
+.step .dot{width:58px;height:58px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);font-family:var(--serif);font-size:20px;color:var(--ink-2);position:relative;z-index:1;transition:.28s}
+.step.active .dot{background:var(--cinnabar);color:var(--btn-text);border-color:var(--cinnabar);box-shadow:0 0 0 6px rgba(var(--cinnabar-rgb),.12)}
+.step b{font-family:var(--serif);font-size:14px;display:block}
+.step small{display:block;font-size:11px;color:var(--ink-3);margin-top:3px}
+.step-detail{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--cinnabar);border-radius:6px;padding:26px 30px;box-shadow:var(--shadow-sm);min-height:142px}
+.step-detail .sd-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.step-detail h3{font-family:var(--serif);font-size:24px;margin:0}
+.step-detail .sd-num{font-family:var(--serif);color:var(--cinnabar);font-size:13px;letter-spacing:.18em}
+.step-detail p{margin:0;color:var(--ink-2)}
+.step-detail .sd-map{margin-top:14px;display:inline-block;font-size:13px;color:var(--jade);background:rgba(var(--jade-rgb),.10);border-radius:4px;padding:6px 12px}
+@keyframes fadeUp{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ============ 对比 ============ */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:36px}
+.compare-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px 30px;box-shadow:var(--shadow-sm)}
+.compare-card h3{font-family:var(--serif);font-size:22px;margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.compare-card h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.compare-card.wukong{border-color:rgba(var(--cinnabar-rgb),.32);background:linear-gradient(160deg,var(--card),var(--paper-2))}
+.compare-card.wukong h3::before{background:var(--cinnabar);box-shadow:0 0 0 5px rgba(var(--cinnabar-rgb),.12)}
+.compare-card ul{list-style:none;padding:0;margin:0}
+.compare-card li{padding:11px 0;border-bottom:1px dashed var(--line);font-size:14px;color:var(--ink-2);display:flex;gap:12px}
+.compare-card li:last-child{border-bottom:none}
+.compare-card li span{color:var(--ink);font-weight:700;font-family:var(--serif)}
+.role-map{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.role{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px;text-align:center;box-shadow:var(--shadow-sm)}
+.role .role-cn{font-family:var(--serif);font-size:20px;font-weight:700}
+.role .role-arrow{color:var(--gold);margin:8px 0;font-size:13px}
+.role .role-ui{font-size:13px;color:var(--cinnabar);font-weight:700}
+.role p{font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
+
+/* ============ 化身实验室 ============ */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);margin-bottom:26px;overflow:hidden}
+.lab-head{padding:26px 30px 20px;border-bottom:1px solid var(--line-2);display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.lab-tag{flex:none;font-family:var(--serif);font-size:12px;letter-spacing:.16em;color:var(--btn-text);background:var(--ink);border-radius:3px;padding:5px 10px;margin-top:4px}
+.lab-head h3{font-family:var(--serif);font-size:22px;margin:0 0 6px}
+.lab-head p{margin:0;color:var(--ink-2);font-size:13.5px;max-width:760px}
+.lab-body{display:grid;grid-template-columns:1.08fr .92fr}
+.demo{padding:28px 30px;background:var(--paper-2);position:relative;overflow:hidden;min-height:290px;transition:background .35s}
+.demo::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 10%,rgba(var(--card-rgb),.7),transparent 50%)}
+.demo-cap{font-size:11px;letter-spacing:.2em;color:var(--ink-3);margin-bottom:14px;position:relative}
+.mock{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;min-height:212px;box-shadow:var(--shadow-sm)}
+.mock-title{font-family:var(--serif);font-size:15px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.mock-title small{font-family:var(--sans);font-size:10px;color:var(--ink-3);font-weight:400;letter-spacing:.12em}
+.knock-pads{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 12px;position:relative;z-index:2}
+.knock-pad{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:4px;padding:10px 15px;font-family:var(--serif);font-size:13px;transition:.2s}
+.knock-pad:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.knock-pad.hit{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--btn-text)}
+.knock-count{font-size:12px;color:var(--ink-3);margin-bottom:4px;position:relative;z-index:2}
+.knock-count b{color:var(--cinnabar)}
+.ripple-field{position:absolute;inset:0;pointer-events:none}
+.lab-ripple{position:absolute;left:50%;top:126px;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--cinnabar);border-radius:50%;animation:labRipple 1s ease-out forwards}
+@keyframes labRipple{0%{transform:scale(.4);opacity:.95}100%{transform:scale(5.5);opacity:0}}
+.mock-result{margin-top:12px;font-family:var(--serif);font-size:14px;color:var(--jade);opacity:0;transform:translateY(8px);transition:.45s;position:relative;z-index:2}
+.mock-result.show{opacity:1;transform:none}
+.auto-link{border:none;background:transparent;color:var(--ink-3);font-size:11.5px;text-decoration:underline;text-underline-offset:3px;margin-top:12px;padding:0;position:relative;z-index:2}
+.auto-link:hover{color:var(--cinnabar)}
+.demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:2}
+.try-btn{border:1px solid var(--cinnabar);background:var(--cinnabar-soft);color:var(--cinnabar);border-radius:4px;padding:9px 15px;font-size:12px;font-family:var(--serif);font-weight:700;transition:.2s}
+.try-btn:hover{background:var(--cinnabar);color:var(--btn-text)}
+.try-btn.ghost{border-color:var(--line);color:var(--ink-2);background:transparent}
+.try-btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--btn-text)}
+
+/* 化身二 */
+.edge-demo{position:relative;min-height:212px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.edge-strip{position:absolute;left:0;top:0;bottom:0;width:26px;border:none;background:linear-gradient(90deg,var(--cinnabar),rgba(var(--cinnabar-rgb),.15));color:var(--btn-text);font-size:20px;transition:.25s;display:grid;place-items:center;animation:edgeGlow 2.6s ease-in-out infinite;z-index:3}
+.edge-strip:hover{width:38px;background:rgba(var(--cinnabar-rgb),.95)}
+@keyframes edgeGlow{0%,100%{box-shadow:inset 0 0 0 rgba(var(--cinnabar-rgb),0)}50%{box-shadow:inset 14px 0 22px rgba(var(--cinnabar-rgb),.35)}}
+.edge-content{padding:28px 24px 24px 48px}
+.edge-content h4{font-family:var(--serif);font-size:16px;margin:0 0 8px}
+.edge-content p{font-size:12.5px;color:var(--ink-3);margin:0 0 16px}
+.main-cta{border:1px solid var(--line);background:var(--paper-2);color:var(--ink-3);padding:9px 18px;border-radius:4px;font-size:12px;cursor:not-allowed}
+.secret-panel{position:absolute;right:0;top:0;bottom:0;width:68%;background:var(--ink);color:var(--btn-text);padding:26px 24px;transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;justify-content:center;gap:8px;z-index:2}
+.secret-panel.open{transform:none}
+.secret-panel b{font-family:var(--serif);font-size:18px;color:var(--gold)}
+.secret-panel span{font-size:12px;color:var(--ink-3)}
+
+/* 化身三 */
+.door-demo{position:relative;min-height:212px;background:var(--card);border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.center-door{width:120px;height:150px;border:2px solid var(--gold);border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--door-2),var(--door));font-family:var(--serif);font-size:17px;color:var(--ink-2);box-shadow:inset 0 -14px 24px rgba(var(--gold-rgb),.12),var(--shadow-sm);position:relative}
+.center-door::after{content:"";position:absolute;right:-18px;top:12px;bottom:12px;width:14px;border:1px solid var(--gold);border-left:none;opacity:.6}
+.center-door.shake{animation:doorShake .42s ease}
+@keyframes doorShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-1deg)}50%{transform:translateX(5px) rotate(1deg)}80%{transform:translateX(-3px)}}
+.side-seal{width:58px;height:58px;border-radius:50%;border:2px dashed var(--cinnabar);background:var(--cinnabar-soft);color:var(--cinnabar);font-family:var(--serif);font-size:24px;transition:.3s;animation:sealPulse 2.8s ease-in-out infinite}
+.side-seal:hover{transform:scale(1.1) rotate(8deg)}
+@keyframes sealPulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--cinnabar-rgb),.18)}50%{box-shadow:0 0 0 12px rgba(var(--cinnabar-rgb),0)}}
+.secret-reveal{position:absolute;bottom:0;left:0;right:0;background:var(--cinnabar);color:var(--btn-text);font-family:var(--serif);font-size:14px;padding:12px;text-align:center;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.secret-reveal.open{transform:none}
+.door-msg{position:absolute;top:16px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink-3);opacity:0;transition:.3s}
+.door-msg.show{opacity:1}
+
+.quiz{padding:28px 30px;display:flex;flex-direction:column;justify-content:center}
+.quiz > p{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 16px}
+.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:11px 16px;margin-bottom:9px;font-size:13.5px;color:var(--ink-2);transition:.22s}
+.choice:hover{border-color:var(--cinnabar);color:var(--cinnabar);transform:translateX(4px)}
+.choice.correct{background:rgba(var(--jade-rgb),.10);border-color:var(--jade);color:var(--jade);font-weight:700}
+.choice.wrong{background:rgba(var(--cinnabar-rgb),.08);border-color:var(--cinnabar);color:var(--cinnabar)}
+.choice:disabled{cursor:default;transform:none}
+.feedback{font-size:12.5px;line-height:1.75;color:var(--ink-2);min-height:44px;margin-top:4px}
+.feedback.good{color:var(--jade);font-weight:600}
+.feedback.bad{color:var(--cinnabar)}
+.lab-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 30px;border-top:1px solid var(--line-2);background:rgba(var(--ink-rgb),.02)}
+.lab-foot span{font-size:11.5px;color:var(--ink-3);letter-spacing:.08em}
+.reset{border:none;background:transparent;color:var(--ink-3);font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.reset:hover{color:var(--cinnabar);border-color:var(--cinnabar)}
+
+/* ============ 矩阵 ============ */
+.matrix-note{font-family:var(--serif);font-size:15px;color:var(--ink-2);border-left:3px solid var(--gold);padding-left:16px;margin-bottom:26px}
+.matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-sm)}
+.matrix{width:100%;border-collapse:collapse;background:var(--card);min-width:820px}
+.matrix th,.matrix td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line-2);font-size:13px;vertical-align:top}
+.matrix th{background:rgba(var(--ink-rgb),.05);font-family:var(--serif);font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.matrix tr:last-child td{border-bottom:none}
+.matrix td:first-child{font-family:var(--serif);font-weight:700;color:var(--ink);white-space:nowrap}
+.matrix .tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:3px;background:var(--cinnabar-soft);color:var(--cinnabar);margin-bottom:5px}
+.matrix .risk{color:var(--cinnabar)}
+
+/* ============ 结尾 ============ */
+.ending{text-align:center;padding:110px 24px 130px;max-width:900px;margin:0 auto;border-top:1px solid var(--line-2);position:relative}
+.ending blockquote{font-family:var(--serif);font-size:clamp(21px,2.6vw,32px);line-height:1.9;margin:0 auto;color:var(--ink);max-width:820px}
+.ending blockquote b,.ending blockquote em{color:var(--cinnabar);font-style:normal}
+.chain{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:34px 0 40px}
+.chain span{font-family:var(--serif);font-size:12px;border:1px solid var(--line);padding:6px 12px;border-radius:100px;background:var(--card)}
+.chain i{font-style:normal;color:var(--gold);align-self:center}
+.big-seal{width:94px;height:94px;margin:0 auto;border:4px solid var(--cinnabar);color:var(--cinnabar);font-family:var(--serif);font-size:52px;display:grid;place-items:center;border-radius:8px;transform:rotate(-8deg) scale(.6);opacity:0;transition:.7s cubic-bezier(.2,1.4,.3,1)}
+.big-seal.stamped{transform:rotate(-8deg) scale(1);opacity:1}
+.ending small{display:block;color:var(--ink-3);font-size:12px;margin-top:26px;letter-spacing:.14em}
+footer{border-top:1px solid var(--line-2);padding:28px;text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.1em}
+
+/* ============ 浮层 ============ */
+.progress-badge{position:fixed;right:22px;bottom:22px;z-index:98;background:var(--ink);color:var(--btn-text);border-radius:100px;padding:10px 18px;font-size:12px;letter-spacing:.08em;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;transition:.35s}
+.progress-badge b{color:var(--gold);font-size:15px}
+.progress-badge.done{background:var(--cinnabar)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);z-index:120;background:var(--ink);color:var(--btn-text);padding:14px 26px;border-radius:5px;font-family:var(--serif);font-size:16px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.45s;border:1px solid var(--line-2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 响应式 ============ */
+@media(max-width:1100px){.navlinks{gap:14px}.theme-dot{padding:5px 8px}}
+@media(max-width:960px){
+  .navlinks{display:none}
+  .hero{grid-template-columns:1fr;padding-top:110px}
+  .hero-art{min-height:400px;order:-1}
+  .hero-art svg{width:min(100%,420px)}
+  .scene-track{grid-template-columns:repeat(3,1fr)}
+  .flow{grid-template-columns:repeat(3,1fr);row-gap:18px}
+  .flow::before{display:none}
+  .console-btns{grid-template-columns:repeat(3,1fr)}
+  .lab-body{grid-template-columns:1fr}
+  .quiz{border-top:1px solid var(--line-2)}
+}
+@media(max-width:620px){
+  .topbar{padding:0 12px}
+  .brand{font-size:14px}.brand .stamp{width:26px;height:26px;font-size:15px}
+  .theme-dot{padding:4px 6px;font-size:10px}.theme-dot::before{margin-right:3px}
+  .section{padding:72px 20px}
+  .signal-console{padding:56px 20px 4px}
+  .console-box{padding:22px}
+  .console-btns{grid-template-columns:1fr}
+  .scene-track{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .compare,.role-map{grid-template-columns:1fr}
+  .hero h1{font-size:44px}
+  .art-label.a{right:0;top:6%}
+  .lab-head,.demo,.quiz{padding-left:20px;padding-right:20px}
+  .lab-foot{padding-left:20px;padding-right:20px}
+  .progress-badge{right:12px;bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav class="topbar">
+  <a href="#top" class="brand"><span class="stamp">悟</span> 悟空悟道 · 反常信号</a>
+  <div class="navlinks">
+    <a href="#console">信号体验台</a>
+    <a href="#logic">悟道链路</a>
+    <a href="#labs">设计化身</a>
+    <a href="#matrix">设计准则</a>
+  </div>
+  <div class="theme-switch" role="group" aria-label="主题切换">
+    <button class="theme-dot active" data-theme="paper" style="--sw:#f7f2e8">宣纸</button>
+    <button class="theme-dot" data-theme="night" style="--sw:#191b1e">墨夜</button>
+    <button class="theme-dot" data-theme="cinnabar" style="--sw:#f9eae4">朱砂</button>
+    <button class="theme-dot" data-theme="jade" style="--sw:#eaf1ec">青玉</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-copy">
+    <span class="eyebrow">西游记 · 禅机解码 → 交互信号设计</span>
+    <h1>孙悟空如何<em>悟</em>出<br>菩提敲三下</h1>
+    <p class="hero-lead">祖师一句「三更来」都没说。他只用三个反常动作，就让悟空自己完成了「信号 → 含义 → 验证」的闭环。<br>这就是最高级的交互：把问题，拦截在用户提出之前。</p>
+    <div class="hero-code">
+      <span>敲三下 <b>= 三更</b></span>
+      <span>倒背手 <b>= 后门</b></span>
+      <span>关中门 <b>= 秘传勿声张</b></span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#console">开始试信号 <span>→</span></a>
+      <a class="btn btn-ghost" href="#labs">直接进入实验</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="0 0 520 480" aria-label="菩提以戒尺敲悟空头三下的示意动画">
+      <defs>
+        <radialGradient id="inkWash" cx="50%" cy="45%" r="60%">
+          <stop offset="0%" style="stop-color:var(--wash-0)" stop-opacity=".92"/>
+          <stop offset="58%" style="stop-color:var(--wash-1)" stop-opacity=".72"/>
+          <stop offset="100%" style="stop-color:var(--wash-2)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="rulerG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" style="stop-color:var(--ruler-1)"/><stop offset="1%" style="stop-color:var(--ruler-2)"/>
+        </linearGradient>
+      </defs>
+      <circle cx="260" cy="225" r="190" fill="url(#inkWash)"/>
+      <circle cx="260" cy="225" r="142" fill="none" style="stroke:var(--ring)" stroke-opacity=".32" stroke-width="1" stroke-dasharray="2 9"/>
+      <circle cx="260" cy="225" r="108" fill="none" style="stroke:var(--ring)" stroke-opacity=".16" stroke-width="1"/>
+      <g class="monkey">
+        <ellipse cx="260" cy="300" rx="76" ry="82" style="fill:var(--monkey)"/>
+        <circle cx="188" cy="300" r="20" style="fill:var(--monkey)"/>
+        <circle cx="332" cy="300" r="20" style="fill:var(--monkey)"/>
+        <path d="M260 220 q20 -28 40 -8" fill="none" style="stroke:var(--monkey)" stroke-width="9" stroke-linecap="round"/>
+        <ellipse cx="234" cy="292" rx="11" ry="13" style="fill:var(--monkey-face)"/>
+        <ellipse cx="286" cy="292" rx="11" ry="13" style="fill:var(--monkey-face)"/>
+        <circle cx="237" cy="295" r="4.5" style="fill:var(--monkey)"/>
+        <circle cx="289" cy="295" r="4.5" style="fill:var(--monkey)"/>
+        <path d="M241 338 q19 14 38 0" fill="none" style="stroke:var(--ring)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M214 250 q46 -22 92 0" fill="none" style="stroke:var(--ring)" stroke-opacity=".45" stroke-width="2"/>
+      </g>
+      <g class="ruler">
+        <rect x="392" y="40" width="26" height="230" rx="5" fill="url(#rulerG)" style="stroke:var(--ruler-2)" stroke-width="2"/>
+        <line x1="396" y1="70" x2="414" y2="70" style="stroke:var(--ruler-line)" stroke-width="2"/>
+        <line x1="396" y1="100" x2="414" y2="100" style="stroke:var(--ruler-line)" stroke-width="2"/>
+        <line x1="396" y1="130" x2="414" y2="130" style="stroke:var(--ruler-line)" stroke-width="2"/>
+        <line x1="396" y1="160" x2="414" y2="160" style="stroke:var(--ruler-line)" stroke-width="2"/>
+      </g>
+      <circle class="ripple-1" cx="260" cy="222" r="22" fill="none" style="stroke:var(--cinnabar)" stroke-width="3"/>
+      <circle class="ripple-2" cx="260" cy="222" r="22" fill="none" style="stroke:var(--cinnabar)" stroke-width="3"/>
+      <circle class="ripple-3" cx="260" cy="222" r="22" fill="none" style="stroke:var(--cinnabar)" stroke-width="3"/>
+      <circle cx="260" cy="222" r="5" style="fill:var(--cinnabar)"/>
+    </svg>
+    <div class="art-label a">戒尺三落 · 不落言语</div>
+    <div class="art-label b">悟空陪笑 · 已识破盘中谜</div>
+  </div>
+  <div class="scroll-hint"><span>向下滚动 · 进入悟道链路</span><i></i></div>
+</header>
+
+<!-- 信号体验台 -->
+<section class="signal-console" id="console">
+  <div class="console-box reveal">
+    <span class="sec-num">信号体验台 / SIGNAL CONSOLE</span>
+    <h2>三枚按钮，亲手触发三种反常信号</h2>
+    <p>点任一按钮，页面会带你到对应实验并自动演示一次；也可以到实验里自己敲三下、自己去找那扇侧门。右上角可随时切换主题。</p>
+    <div class="console-btns">
+      <button class="signal-btn" data-go="1">
+        <span class="s-ico">···</span><span class="s-name">敲三下</span>
+        <span class="s-desc">次数 → 三更 · 三秒后自动执行</span><span class="s-play">▶ 试一下</span>
+      </button>
+      <button class="signal-btn" data-go="2">
+        <span class="s-ico">↩</span><span class="s-name">倒背手</span>
+        <span class="s-desc">方向 → 后门 · 从边缘进入</span><span class="s-play">▶ 试一下</span>
+      </button>
+      <button class="signal-btn" data-go="3">
+        <span class="s-ico">▣</span><span class="s-name">关中门</span>
+        <span class="s-desc">关门 → 秘传 · 侧印才是入口</span><span class="s-play">▶ 试一下</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 一、场景 -->
+<section class="section" id="scene">
+  <div class="sec-head reveal">
+    <span class="sec-num">壹 / 还原现场</span>
+    <h2>一场没有台词的教学</h2>
+    <p>祖师从头到尾没说过「三更来」三个字。他做了一串动作，然后走了。所有人只看见「师父生气了」，只有一个人看见了「反常」。</p>
+  </div>
+  <div class="scene-track">
+    <div class="scene-card reveal"><span class="idx">01</span>
+      <svg viewBox="0 0 40 40" fill="none" style="stroke:var(--gold)" stroke-width="1.6"><path d="M5 28h30M8 28V14l12-7 12 7v14M16 28v-9h8v9"/><circle cx="20" cy="5" r="2"/></svg>
+      <h4>讲道</h4><p>菩提开坛说法，众弟子听道。</p></div>
+    <div class="scene-card reveal"><span class="idx">02</span>
+      <svg viewBox="0 0 40 40" fill="none" style="stroke:var(--gold)" stroke-width="1.6"><circle cx="20" cy="20" r="14"/><path d="M14 17h.1M26 17h.1M14 25q6 5 12 0"/></svg>
+      <h4>问学</h4><p>「这也不学，那也不学，却待怎么？」</p></div>
+    <div class="scene-card hot reveal"><span class="idx">03</span>
+      <svg viewBox="0 0 40 40" fill="none" style="stroke:var(--cinnabar)" stroke-width="1.8"><rect x="17" y="4" width="6" height="22" rx="2"/><path d="M11 32l3-5M20 34l0-6M29 32l-3-5"/></svg>
+      <h4>敲三下</h4><p>戒尺打头，正好三下——时间与次数被编码。</p></div>
+    <div class="scene-card hot reveal"><span class="idx">04</span>
+      <svg viewBox="0 0 40 40" fill="none" style="stroke:var(--cinnabar)" stroke-width="1.8"><path d="M8 12h24v18H8z"/><path d="M28 12V7h-8M20 7l-4 4M20 7l4 4"/></svg>
+      <h4>倒背手</h4><p>背对众人走入里面——路径被编码为「后」。</p></div>
+    <div class="scene-card hot reveal"><span class="idx">05</span>
+      <svg viewBox="0 0 40 40" fill="none" style="stroke:var(--cinnabar)" stroke-width="1.8"><path d="M6 34V12h12v22M34 34V12H22v22"/><path d="M17 23h6"/></svg>
+      <h4>关中门</h4><p>正门关闭——方式被编码为「秘，不可声张」。</p></div>
+    <div class="scene-card reveal"><span class="idx">06</span>
+      <svg viewBox="0 0 40 40" fill="none" style="stroke:var(--jade)" stroke-width="1.8"><circle cx="20" cy="20" r="14"/><path d="M20 11v9l6 4"/><path d="M20 2v3M38 20h-3"/></svg>
+      <h4>三更赴约</h4><p>悟空从后门入，祖师果然在等，传长生之道。</p></div>
+  </div>
+  <table class="decode-table reveal">
+    <thead><tr><th>动作</th><th>众人看到的字面</th><th>悟空读出的含义</th></tr></thead>
+    <tbody>
+      <tr><td>敲三下</td><td>师父生气，打了我三下</td><td>三更（时间）</td></tr>
+      <tr><td>倒背手走入</td><td>拂袖而去</td><td>从后门进（路径）</td></tr>
+      <tr><td>关了中门</td><td>不欢迎我们了</td><td>秘传、勿声张（方式）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 二、链路 -->
+<section class="section" id="logic">
+  <div class="sec-head reveal">
+    <span class="sec-num">贰 / 悟道链路</span>
+    <h2>「悟」不是灵光一闪，是六步闭环</h2>
+    <p>点击每一个节点，看它如何翻译成一套用户可自行完成的解码流程。</p>
+  </div>
+  <div class="flow reveal" id="flow">
+    <button class="step active" data-i="0"><span class="dot">①</span><b>察觉反常</b><small>信号不符合常规</small></button>
+    <button class="step" data-i="1"><span class="dot">②</span><b>提取特征</b><small>数字/方向/时机</small></button>
+    <button class="step" data-i="2"><span class="dot">③</span><b>语境映射</b><small>翻译成含义</small></button>
+    <button class="step" data-i="3"><span class="dot">④</span><b>推断唯一解</b><small>排除其他可能</small></button>
+    <button class="step" data-i="4"><span class="dot">⑤</span><b>行动验证</b><small>去做，看是否被证实</small></button>
+    <button class="step" data-i="5"><span class="dot">⑥</span><b>心领神会</b><small>不落言诠</small></button>
+  </div>
+  <div class="step-detail reveal" id="stepDetail">
+    <div class="sd-top"><span class="sd-num">STEP 01</span><h3>察觉反常</h3></div>
+    <p>众人看到「被打」，悟空看到「这句讲道讲得好好的，为什么突然打人？打的是头，不是脸；打三下，不是乱打。反常即信号，这是悟的第一前提。</p>
+    <div class="sd-map">设计翻译：界面里出现「不该出现的反馈」——它就是可被解码的信号。</div>
+  </div>
+</section>
+
+<!-- 三、对比 -->
+<section class="section" id="why">
+  <div class="sec-head reveal">
+    <span class="sec-num">叁 / 为何独悟</span>
+    <h2>同一个动作，为什么只有悟空懂</h2>
+    <p>悟不是聪明，是「心里有这件事，才会对相关信号敏感」。</p>
+  </div>
+  <div class="compare">
+    <div class="compare-card reveal"><h3>众人 · 普通用户</h3>
+      <ul><li><span>①</span>停在「被打」的情绪里</li><li><span>②</span>认为「师父生气了」</li><li><span>③</span>没有「要求真传」的期待</li><li><span>④</span>随大流散去，需要明说才懂</li></ul>
+    </div>
+    <div class="compare-card wukong reveal"><h3>悟空 · 有心用户</h3>
+      <ul><li><span>①</span>跳出情绪，看「反常」</li><li><span>②</span>追问「为什么是三下、为什么是头」</li><li><span>③</span>一直想学真本事，时刻在接信号</li><li><span>④</span>独自琢磨，半夜赴约验证</li></ul>
+    </div>
+  </div>
+  <div class="role-map reveal">
+    <div class="role"><div class="role-cn">菩提祖师</div><div class="role-arrow">＝ 设计者</div><div class="role-ui">用反常信号传递信息，不明说</div><p>拦截在表达之前</p></div>
+    <div class="role"><div class="role-cn">孙悟空</div><div class="role-arrow">＝ 有心用户</div><div class="role-ui">靠语境 + 验证自己解码</div><p>自助解决，不提问</p></div>
+    <div class="role"><div class="role-cn">众弟子</div><div class="role-arrow">＝ 普通用户</div><div class="role-ui">停在字面，需要明确指引</div><p>必须提问才能懂</p></div>
+  </div>
+</section>
+
+<!-- 四、化身 -->
+<section class="section" id="labs">
+  <div class="sec-head reveal">
+    <span class="sec-num">肆 / 设计化身</span>
+    <h2>把「反常信号」做成可操作的按钮</h2>
+    <p>三组实验，对应祖师的三个动作。亲手点按钮走一遍：察觉 → 提取 → 映射 → 验证。</p>
+  </div>
+
+  <!-- 化身一 -->
+  <div class="lab reveal" id="lab-1">
+    <div class="lab-head">
+      <span class="lab-tag">化身 01</span>
+      <div><h3>敲三下 · 把「重复三次」做成时机暗示</h3>
+      <p>祖师敲三下＝三更。这里要你自己连点三下戒尺，界面才在第三下落定后揭示「三秒后自动执行」——不弹说明，让用户自己数出来。</p></div>
+    </div>
+    <div class="lab-body">
+      <div class="demo">
+        <div class="demo-cap">操作现场 / 连点三下</div>
+        <div class="mock">
+          <div class="mock-title">菩提戒尺 <small>DEMO 01 · 亲手敲</small></div>
+          <div class="knock-pads" id="lab1-pads">
+            <button class="knock-pad" data-knock="1">敲 · 一</button>
+            <button class="knock-pad" data-knock="2">敲 · 二</button>
+            <button class="knock-pad" data-knock="3">敲 · 三</button>
+          </div>
+          <div class="knock-count" id="lab1-count">等待敲击 <b>0</b> / 3</div>
+          <div class="ripple-field" id="lab1-ripples"></div>
+          <div class="mock-result" id="lab1-result">第三下落定 · 三更已至 ✓</div>
+          <button class="auto-link" id="lab1-auto">看一次自动演示 ↗</button>
+        </div>
+      </div>
+      <div class="quiz">
+        <p>三下涟漪，你读出的含义是？</p>
+        <button class="choice" data-lab="1" data-answer="wrong">A · 立即保存，无需等待</button>
+        <button class="choice" data-lab="1" data-answer="right">B · 3 秒后自动执行</button>
+        <button class="choice" data-lab="1" data-answer="wrong">C · 取消本次操作</button>
+        <div class="feedback" id="fb-1">提示：先亲手敲三下，观察次数与时序。</div>
+      </div>
+    </div>
+    <div class="lab-foot"><span>悟道映射：敲三下 → 三更</span><button class="reset" data-reset="1">重置实验 ↺</button></div>
+  </div>
+
+  <!-- 化身二 -->
+  <div class="lab reveal" id="lab-2">
+    <div class="lab-head">
+      <span class="lab-tag">化身 02</span>
+      <div><h3>倒背手 · 用「反向路径」暗示隐藏入口</h3>
+      <p>祖师倒背手走里面＝从后门进。界面里主按钮刻意失效，左侧边缘透出微光——真正的入口在反方向。点边缘或下方按钮都能进去。</p></div>
+    </div>
+    <div class="lab-body">
+      <div class="demo">
+        <div class="demo-cap">操作现场 / 试试左侧边缘</div>
+        <div class="edge-demo">
+          <button class="edge-strip" id="lab2-edge" aria-label="左侧边缘入口">‹</button>
+          <div class="edge-content">
+            <h4>普通设置</h4>
+            <p>主入口已收敛。真正的高级设置，藏在反方向。</p>
+            <button class="main-cta" disabled>进入（此路不通）</button>
+          </div>
+          <div class="secret-panel" id="lab2-panel"><b>后门已开 · 高级设置</b><span>你没有点「进入」，但你进来了。</span></div>
+        </div>
+        <div class="demo-actions">
+          <button class="try-btn" id="lab2-try">从后门进 →</button>
+          <button class="try-btn ghost" id="lab2-try-main">先试试正门</button>
+        </div>
+      </div>
+      <div class="quiz">
+        <p>「倒背手」在界面里被译为？</p>
+        <button class="choice" data-lab="2" data-answer="wrong">A · 正面主入口</button>
+        <button class="choice" data-lab="2" data-answer="right">B · 反向路径进入</button>
+        <button class="choice" data-lab="2" data-answer="wrong">C · 退出当前应用</button>
+        <div class="feedback" id="fb-2">提示：主路失效时，注意那个反常的方向。</div>
+      </div>
+    </div>
+    <div class="lab-foot"><span>悟道映射：倒背手 → 后门</span><button class="reset" data-reset="2">重置实验 ↺</button></div>
+  </div>
+
+  <!-- 化身三 -->
+  <div class="lab reveal" id="lab-3">
+    <div class="lab-head">
+      <span class="lab-tag">化身 03</span>
+      <div><h3>关中门 · 用「正门关闭」暗示秘传</h3>
+      <p>祖师关中门＝不可声张。显眼地关掉主入口，侧边留一枚不起眼的印记。先点中门碰壁，再点侧印——只有有心人会绕到那里。</p></div>
+    </div>
+    <div class="lab-body">
+      <div class="demo">
+        <div class="demo-cap">操作现场 / 分别点两个入口</div>
+        <div class="door-demo">
+          <div class="door-msg" id="lab3-msg">中门已关，此路不通。</div>
+          <button class="center-door" id="lab3-center">中门</button>
+          <button class="side-seal" id="lab3-side" aria-label="侧边印记">秘</button>
+          <div class="secret-reveal" id="lab3-secret">秘传已启 · 仅你可见</div>
+        </div>
+        <div class="demo-actions">
+          <button class="try-btn ghost" id="lab3-try-center">先试中门</button>
+          <button class="try-btn" id="lab3-try-side">再试侧印</button>
+        </div>
+      </div>
+      <div class="quiz">
+        <p>「关中门」真正的设计意图是？</p>
+        <button class="choice" data-lab="3" data-answer="wrong">A · 功能已下线</button>
+        <button class="choice" data-lab="3" data-answer="right">B · 秘传，勿声张</button>
+        <button class="choice" data-lab="3" data-answer="wrong">C · 系统报错，请重试</button>
+        <div class="feedback" id="fb-3">提示：关的是正门，不是所有门。</div>
+      </div>
+    </div>
+    <div class="lab-foot"><span>悟道映射：关中门 → 秘传勿声张</span><button class="reset" data-reset="3">重置实验 ↺</button></div>
+  </div>
+</section>
+
+<!-- 五、矩阵 -->
+<section class="section" id="matrix">
+  <div class="sec-head reveal">
+    <span class="sec-num">伍 / 设计准则</span>
+    <h2>反常信号设计矩阵</h2>
+    <p>把三层动作抽象成可复用的设计规则：信号必须可被感知、可被映射、可被验证，否则就只是「奇怪」，不是「禅机」。</p>
+  </div>
+  <div class="matrix-note reveal">关键判据：用户能否用已有语境，把反常特征翻译成唯一合理解释？能，则是信号；不能，则是噪音。</div>
+  <div class="matrix-wrap reveal">
+    <table class="matrix">
+      <thead><tr><th>化身 / 信号</th><th>反常特征</th><th>语境映射</th><th>用户自悟的操作</th><th>失效风险</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">敲三下</span>三连涟漪</td><td>同一反馈等距重复三次</td><td>次数 → 时间量（三更 / 三秒）</td><td>数到第三下后等待自动执行</td><td class="risk">次数不清晰会被当作卡顿</td></tr>
+        <tr><td><span class="tag">倒背手</span>反向路径</td><td>主入口失效、边缘出现反向微光</td><td>方向反转 → 反面路径</td><td>从边缘 / 后门进入高级功能</td><td class="risk">微光太弱则无人察觉</td></tr>
+        <tr><td><span class="tag">关中门</span>秘传印记</td><td>正门显眼关闭，侧边保留小印记</td><td>关门 → 不可声张；侧印 → 私传</td><td>放弃正门，点侧边印记</td><td class="risk">关闭无解释会被当作故障</td></tr>
+        <tr><td><span class="tag">陪笑不动</span>静默确认</td><td>不弹提示、不追问，只等待</td><td>不声张 → 验证需私下完成</td><td>默默赴约，用结果确认推断</td><td class="risk">缺乏验证闭环则变成猜测</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 六、结尾 -->
+<section class="ending">
+  <blockquote>悟空之悟，不在聪明，在<em>「有心」</em>。<br>察觉反常 → 提取特征 → 语境映射 → 推断唯一解 → 行动验证 → 心领神会。<br><b>菩提不明说，是因为真传不靠说；悟空不用问，是因为他把「问」提前在自己心里完成了。</b></blockquote>
+  <div class="chain"><span>察觉反常</span><i>→</i><span>提取特征</span><i>→</i><span>语境映射</span><i>→</i><span>推断唯一解</span><i>→</i><span>行动验证</span><i>→</i><span>心领神会</span></div>
+  <div class="big-seal" id="bigSeal">悟</div>
+  <small>最高级的交互设计：让用户自己悟出正确操作，而不是逼他提问题。</small>
+</section>
+
+<footer>悟空悟道 · 反常信号设计展示化身 · 单文件动画站点 · 四套主题</footer>
+
+<div class="progress-badge" id="badge">已悟 <b id="solvedNum">0</b> / 3</div>
+<div class="toast" id="toast">心领神会 · 不落言诠</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- 主题切换 ---------- */
+  var THEME_KEY = 'wudao-theme';
+  function setTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    $$('.theme-dot').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme') === t);
+    });
+    try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+  }
+  $$('.theme-dot').forEach(function(b){
+    b.addEventListener('click', function(){ setTheme(b.getAttribute('data-theme')); });
+  });
+  var savedTheme = 'paper';
+  try{ savedTheme = localStorage.getItem(THEME_KEY) || 'paper'; }catch(e){}
+  setTheme(savedTheme);
+
+  /* ---------- 滚动进度 ---------- */
+  var bar = $('#progress');
+  function onScroll(){
+    var h = document.documentElement;
+    bar.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* ---------- 滚动显现 ---------- */
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    $$('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    $$('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- 六步链路 ---------- */
+  var stepsData = [
+    {t:'察觉反常', d:'众人看到「被打」，悟空看到「这句讲道讲得好好的，为什么突然打人？打的是头，不是脸；打三下，不是乱打。反常即信号，这是悟的第一前提。」', m:'设计翻译：界面里出现「不该出现的反馈」——它就是可被解码的信号。'},
+    {t:'提取特征', d:'打三下是数字，倒背手是方向，关中门是时机与方式。悟空没有被情绪带走，而是把动作拆成可辨认的特征：动作、数字、方向、时机。', m:'设计翻译：重复次数、方向、时序必须稳定且可数，特征模糊就等于没有信号。'},
+    {t:'语境映射', d:'这不是瞎猜。悟空懂祖师的习惯与传道规矩：想传真本事，又不能当众明传。基于这套语境，三个动作被翻译成「三更 / 后门 / 秘传」。', m:'设计翻译：信号必须扎根于用户已有的使用经验，否则无法解码。'},
+    {t:'推断唯一解', d:'把反常放进当前语境后，只存在一种合理解释。悟空没有当场嚷嚷，因为他已经排除了「师父生气」这种常规解释。', m:'设计翻译：好的反常信号应收敛到唯一操作，不能产生歧义。'},
+    {t:'行动验证', d:'推断不等于悟。悟空不动声色，等到三更真的从后门进去，发现祖师果然在等——推断 → 行动 → 被证实，闭环才完成。', m:'设计翻译：用户点下去必须得到确认反馈，否则只是一次猜测。'},
+    {t:'心领神会', d:'祖师没说「三更来」，悟空也没问。两人心照不宣。悟空悟到的不只是信息，而是「师父在考我，我接住了」这份默契。', m:'设计翻译：不立文字，直指人心——无需教程，形成长期习惯。'}
+  ];
+  var steps = $$('.step'), detail = $('#stepDetail');
+  steps.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      steps.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var i = +btn.getAttribute('data-i'), s = stepsData[i];
+      detail.innerHTML = '<div class="sd-top"><span class="sd-num">STEP 0'+(i+1)+'</span><h3>'+s.t+'</h3></div><p>'+s.d+'</p><div class="sd-map">'+s.m+'</div>';
+      detail.style.animation='none'; void detail.offsetWidth; detail.style.animation='fadeUp .45s ease';
+    });
+  });
+
+  /* ---------- 悟性进度 ---------- */
+  var solved = {}, badge = $('#badge'), num = $('#solvedNum'), toast = $('#toast'), bigSeal = $('#bigSeal');
+  function mark(n){
+    if(solved[n]) return;
+    solved[n] = true;
+    num.textContent = Object.keys(solved).length;
+    if(Object.keys(solved).length === 3){
+      badge.classList.add('done'); toast.classList.add('show'); bigSeal.classList.add('stamped');
+      setTimeout(function(){ toast.classList.remove('show'); }, 3600);
+    }
+  }
+  function answer(n, right, btn){
+    var fb = $('#fb-'+n), group = $$('.choice[data-lab="'+n+'"]');
+    group.forEach(function(b){ b.disabled = true; b.classList.remove('correct','wrong'); });
+    btn.classList.add(right ? 'correct' : 'wrong');
+    if(right){
+      var texts = {
+        1:'你完成了「三下 → 三更」的映射：数出次数，等到了第三下。推断被结果证实，闭环成立。',
+        2:'你读懂了「倒背手」：主路不通时，反向路径才是入口——你没有提问，自己进来了。',
+        3:'你懂了「关中门」：关的是正门，留的是秘传。不声张，才是真传的方式。'
+      };
+      fb.textContent = texts[n]; fb.className = 'feedback good'; mark(n);
+    } else {
+      fb.textContent = '再想想：反常之处往往不是字面意思。回到现场，看看次数、方向或被关掉的那扇门。';
+      fb.className = 'feedback bad';
+      setTimeout(function(){ group.forEach(function(b){ b.disabled = false; }); }, 500);
+    }
+  }
+  $$('.choice').forEach(function(b){
+    b.addEventListener('click', function(){ answer(+b.getAttribute('data-lab'), b.getAttribute('data-answer') === 'right', b); });
+  });
+
+  /* ---------- 化身一：亲手敲三下 ---------- */
+  var field = $('#lab1-ripples'), result1 = $('#lab1-result'), pads = $$('.knock-pad'), knockCount = 0, knockTimer = null;
+  function ripple(){
+    var r = document.createElement('span');
+    r.className = 'lab-ripple'; field.appendChild(r);
+    setTimeout(function(){ if(r.parentNode) r.parentNode.removeChild(r); }, 1050);
+  }
+  function setCount(c){
+    knockCount = c;
+    $('#lab1-count').innerHTML = (c ? '已敲 <b>'+c+'</b> / 3' : '等待敲击 <b>0</b> / 3');
+    pads.forEach(function(p,i){ p.classList.toggle('hit', i < c); });
+  }
+  function hitKnock(){
+    var c = Math.min(knockCount + 1, 3);
+    setCount(c); ripple();
+    if(c >= 3){
+      result1.classList.remove('show');
+      setTimeout(function(){ result1.classList.add('show'); }, 520);
+      clearTimeout(knockTimer);
+      knockTimer = setTimeout(function(){ setCount(0); }, 3000);
+    }
+  }
+  pads.forEach(function(p){ p.addEventListener('click', hitKnock); });
+  function demo1(){
+    clearTimeout(knockTimer); setCount(0); result1.classList.remove('show'); field.innerHTML = '';
+    for(var i=1;i<=3;i++){
+      (function(k){
+        setTimeout(function(){
+          setCount(k); ripple();
+          if(k === 3){
+            setTimeout(function(){ result1.classList.add('show'); }, 600);
+            knockTimer = setTimeout(function(){ setCount(0); }, 3800);
+          }
+        }, k * 300);
+      })(i);
+    }
+  }
+  $('#lab1-auto').addEventListener('click', demo1);
+
+  /* ---------- 化身二：反向路径 ---------- */
+  var panel2 = $('#lab2-panel');
+  function openBackdoor(){ panel2.classList.add('open'); }
+  function demo2(){ openBackdoor(); setTimeout(function(){ panel2.classList.remove('open'); }, 2600); }
+  $('#lab2-edge').addEventListener('click', openBackdoor);
+  $('#lab2-try').addEventListener('click', demo2);
+  $('#lab2-try-main').addEventListener('click', function(){
+    var c = $('.edge-content');
+    c.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}], {duration:380});
+  });
+
+  /* ---------- 化身三：关中门 ---------- */
+  var d3 = $('#lab3-center'), msg3 = $('#lab3-msg'), secret3 = $('#lab3-secret');
+  function knockCenter(){
+    d3.classList.remove('shake'); void d3.offsetWidth; d3.classList.add('shake');
+    msg3.classList.add('show');
+    setTimeout(function(){ msg3.classList.remove('show'); }, 1800);
+  }
+  function openSecret(){ secret3.classList.add('open'); }
+  function demo3(){
+    secret3.classList.remove('open'); knockCenter();
+    setTimeout(openSecret, 950);
+  }
+  d3.addEventListener('click', knockCenter);
+  $('#lab3-side').addEventListener('click', openSecret);
+  $('#lab3-try-center').addEventListener('click', knockCenter);
+  $('#lab3-try-side').addEventListener('click', openSecret);
+
+  /* ---------- 体验台：一键演示 ---------- */
+  var demos = {1:demo1, 2:demo2, 3:demo3};
+  $$('.signal-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = +b.getAttribute('data-go');
+      $$('.signal-btn').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      document.getElementById('lab-'+n).scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(function(){ demos[n](); }, 680);
+    });
+  });
+
+  /* ---------- 重置 ---------- */
+  $$('[data-reset]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = b.getAttribute('data-reset');
+      $$('.choice[data-lab="'+n+'"]').forEach(function(c){ c.disabled = false; c.classList.remove('correct','wrong'); });
+      var fb = $('#fb-'+n);
+      fb.className = 'feedback';
+      fb.textContent = ['提示：先亲手敲三下，观察次数与时序。','提示：主路失效时，注意那个反常的方向。','提示：关的是正门，不是所有门。'][n-1];
+      if(n === '1'){ clearTimeout(knockTimer); field.innerHTML = ''; result1.classList.remove('show'); setCount(0); }
+      if(n === '2'){ panel2.classList.remove('open'); }
+      if(n === '3'){ secret3.classList.remove('open'); msg3.classList.remove('show'); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
